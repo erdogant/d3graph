@@ -194,6 +194,12 @@
 {% endif %}
 
 
+{% if show_side_panel %}
+    <!-- Shared statistical enrichment engine (pure stats, no DOM). Same embedding
+         pattern as scatter.html.j2. Only needed when the side panels are shown. -->
+    <script>{% include "associations.js" %}</script>
+{% endif %}
+
     <script>
         {% include "d3.v3.js" %}
         {% include "d3graph.js" %}
