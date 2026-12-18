@@ -12,10 +12,10 @@ D3Graph
 
 .. raw:: html
 
-   <iframe src="https://erdogant.github.io\docs\d3blocks\d3graph_example3.html" height="775px" width="775px", frameBorder="0"></iframe>
+   <iframe src="https://erdogant.github.io\docs\d3graph/d3graph/energy_1.html" height="775px" width="775px", frameBorder="0"></iframe>
 
 
-The ``d3graph`` library is a Python library that is built on D3 and creates a stand-alone, and interactive force-directed network graph. It allows the creation, manipulation, and study of the structure, dynamics, and functions of complex networks. The input data is an adjacency matrix for which the columns and indexes are the nodes and the elements with a value of one or larger are considered to be an edge. The output is a single HTML file that contains the interactive force-directed graph. ``d3graph`` has several features, among them a slider that can break the edges of the network based on the edge value, a double click on a node will highlight the node and its connected edges and many more options to customize the network based on the edge and node properties.
+The ``d3graph`` library is a Python library that is built on D3 and creates a stand-alone, and interactive force-directed network graph. It allows the creation, manipulation, and study of the structure, dynamics, and functions of complex networks. The input data is an adjacency matrix for which the columns and indexes are the nodes and the elements with a value of one or larger are considered to be an edge. The output is a single HTML file that contains the interactive force-directed graph. ``d3graph`` has several features, among them a slider that can break the edges of the network based on the edge value, a double click on a node will highlight the node and its connected edges and many more options to customize the network based on the edge and node properties. Nodes can also be selected directly in the browser (with the Select button and by dragging a rectangle) and tested for statistical enrichment: which node properties, such as cluster membership or network statistics, are significantly over-represented or shifted in the selection compared to the rest of the network.
 
 
 -----------------------------------
@@ -37,7 +37,7 @@ Content
 .. toctree::
    :maxdepth: 1
    :caption: Background
-   
+
    Abstract
    D3
 
@@ -45,14 +45,14 @@ Content
 .. toctree::
    :maxdepth: 1
    :caption: Installation
-   
+
    Installation
 
 
 .. toctree::
    :maxdepth: 1
    :caption: Data
-   
+
    Data
 
 .. toctree::
@@ -69,7 +69,7 @@ Content
 .. toctree::
    :maxdepth: 1
    :caption: Network Statistics
-   
+
    network_statistics
 
 
@@ -83,7 +83,7 @@ Content
 .. toctree::
   :maxdepth: 1
   :caption: Documentation
-  
+
   Documentation
   Coding quality
   d3graph.d3graph

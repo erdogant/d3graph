@@ -132,4 +132,37 @@ The slider can be hidden from the output HTML by setting the ``show_slider=False
 
 
 
+Top and Side Panels
+************************************
+
+The output HTML contains a top panel and several side panels. The **top panel** contains the logo, a search field, and the buttons *Select*, *Hide Edges*, *Show Density*, and the light/dark mode toggle (shown as a sun or moon icon). The **side panels** are collapsible and resizable:
+
+.. code-block::
+
+	* Export				: Export the nodes and edges, or save the network as SVG.
+	* Network Statistic			: Color and size the nodes by PageRank, HITS, centralities, or clustering.
+	* Physics				: Tune the force simulation and the node and edge size.
+	* Density Layer				: Tune the density heatmap (shown when the density layer is enabled).
+	* Statistical Enrichments		: Test which node properties are enriched in the selected nodes.
+	* Variables				: Choose the node properties that are tested for enrichment.
+	* Node Info				: Details of the clicked node and its connections.
+
+Selecting nodes and testing them for enrichment is described in :ref:`statistical_enrichment`. The *Select* button is part of the top panel and the enrichment panels are part of the side panels, so both are required to use it. Each can be hidden using the ``show_top_panel`` and ``show_side_panel`` parameters. This is useful when the HTML is embedded in an existing page or app that provides its own interface. Note that the slider is controlled separately with ``show_slider``.
+
+.. code:: python
+
+	from d3graph import d3graph
+
+	# Initialize
+	d3 = d3graph()
+	# Load example
+	adjmat, df = d3.import_example('karate')
+	# Process adjmat
+	d3.graph(adjmat)
+	# Hide the side panels (this also removes the selection and enrichment features)
+	d3.show(show_side_panel=False)
+	# Hide the top panel
+	d3.show(show_top_panel=False)
+
+
 .. include:: add_bottom.add

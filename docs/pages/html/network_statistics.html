@@ -67,6 +67,7 @@
 <li class="toctree-l1"><a class="reference internal" href="Node%20properties.html">Node properties</a></li>
 <li class="toctree-l1"><a class="reference internal" href="Edge%20properties.html">Edge properties</a></li>
 <li class="toctree-l1"><a class="reference internal" href="On%20Click%20Actions.html">On Click Actions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="On%20Click%20Actions.html#click-actions-in-select-mode">Click actions in select mode</a></li>
 <li class="toctree-l1"><a class="reference internal" href="Slider%20Properties.html">Slider Properties</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Network Statistics</span></p>
@@ -82,6 +83,15 @@
 </li>
 <li class="toctree-l1"><a class="reference internal" href="#network-clustering">Network Clustering</a></li>
 <li class="toctree-l1"><a class="reference internal" href="#statistical-testing">Statistical Testing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="#statistical-enrichment-of-selected-nodes">Statistical Enrichment of Selected Nodes</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#select-nodes">Select nodes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#compute-associations">Compute associations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#tested-variables">Tested variables</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#statistical-tests">Statistical tests</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#read-the-results">Read the results</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#example">Example</a></li>
+</ul>
+</li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Examples</span></p>
 <ul>
@@ -112,6 +122,7 @@
 <li class="toctree-l1"><a class="reference internal" href="d3graph.d3graph.html#d3graph.d3graph.make_graph"><code class="docutils literal notranslate"><span class="pre">make_graph()</span></code></a></li>
 <li class="toctree-l1"><a class="reference internal" href="d3graph.d3graph.html#d3graph.d3graph.nodes2G"><code class="docutils literal notranslate"><span class="pre">nodes2G()</span></code></a></li>
 <li class="toctree-l1"><a class="reference internal" href="d3graph.d3graph.html#d3graph.d3graph.remove_special_chars"><code class="docutils literal notranslate"><span class="pre">remove_special_chars()</span></code></a></li>
+<li class="toctree-l1"><a class="reference internal" href="d3graph.d3graph.html#d3graph.d3graph.resolve_color_background"><code class="docutils literal notranslate"><span class="pre">resolve_color_background()</span></code></a></li>
 <li class="toctree-l1"><a class="reference internal" href="d3graph.d3graph.html#d3graph.d3graph.set_logger"><code class="docutils literal notranslate"><span class="pre">set_logger()</span></code></a></li>
 <li class="toctree-l1"><a class="reference internal" href="d3graph.d3graph.html#d3graph.d3graph.vec2adjmat"><code class="docutils literal notranslate"><span class="pre">vec2adjmat()</span></code></a></li>
 </ul>
@@ -154,14 +165,14 @@
 <span class="c1"># PageRank-focused</span>
 <span class="c1"># Many nodes point to A with strong weights → A has highest PageRank</span>
 <span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
-    <span class="s1">&#39;source&#39;</span><span class="p">:</span> <span class="p">[</span><span class="s1">&#39;B&#39;</span><span class="p">,</span><span class="s1">&#39;C&#39;</span><span class="p">,</span><span class="s1">&#39;D&#39;</span><span class="p">,</span><span class="s1">&#39;E&#39;</span><span class="p">,</span><span class="s1">&#39;F&#39;</span><span class="p">,</span><span class="s1">&#39;G&#39;</span><span class="p">,</span><span class="s1">&#39;H&#39;</span><span class="p">,</span><span class="s1">&#39;I&#39;</span><span class="p">],</span>
-    <span class="s1">&#39;target&#39;</span><span class="p">:</span> <span class="p">[</span><span class="s1">&#39;A&#39;</span><span class="p">,</span><span class="s1">&#39;A&#39;</span><span class="p">,</span><span class="s1">&#39;A&#39;</span><span class="p">,</span><span class="s1">&#39;A&#39;</span><span class="p">,</span><span class="s1">&#39;A&#39;</span><span class="p">,</span><span class="s1">&#39;A&#39;</span><span class="p">,</span><span class="s1">&#39;A&#39;</span><span class="p">,</span><span class="s1">&#39;A&#39;</span><span class="p">],</span>
-    <span class="s1">&#39;weight&#39;</span><span class="p">:</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="mi">4</span><span class="p">,</span><span class="mi">5</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">3</span><span class="p">]</span>
+    <span class="s1">'source'</span><span class="p">:</span> <span class="p">[</span><span class="s1">'B'</span><span class="p">,</span><span class="s1">'C'</span><span class="p">,</span><span class="s1">'D'</span><span class="p">,</span><span class="s1">'E'</span><span class="p">,</span><span class="s1">'F'</span><span class="p">,</span><span class="s1">'G'</span><span class="p">,</span><span class="s1">'H'</span><span class="p">,</span><span class="s1">'I'</span><span class="p">],</span>
+    <span class="s1">'target'</span><span class="p">:</span> <span class="p">[</span><span class="s1">'A'</span><span class="p">,</span><span class="s1">'A'</span><span class="p">,</span><span class="s1">'A'</span><span class="p">,</span><span class="s1">'A'</span><span class="p">,</span><span class="s1">'A'</span><span class="p">,</span><span class="s1">'A'</span><span class="p">,</span><span class="s1">'A'</span><span class="p">,</span><span class="s1">'A'</span><span class="p">],</span>
+    <span class="s1">'weight'</span><span class="p">:</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="mi">4</span><span class="p">,</span><span class="mi">5</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">3</span><span class="p">]</span>
 <span class="p">})</span>
 
 <span class="c1"># Most important node for PageRank: A</span>
 <span class="n">d3</span> <span class="o">=</span> <span class="n">D3Blocks</span><span class="p">()</span>
-<span class="n">d3</span><span class="o">.</span><span class="n">d3graph</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">filepath</span><span class="o">=</span><span class="s1">&#39;pagerank_graph.html&#39;</span><span class="p">,</span> <span class="n">directed</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">showfig</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">d3</span><span class="o">.</span><span class="n">d3graph</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">filepath</span><span class="o">=</span><span class="s1">'pagerank_graph.html'</span><span class="p">,</span> <span class="n">directed</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">showfig</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 </pre></div>
 </div>
 </section>
@@ -174,9 +185,9 @@
 <span class="c1"># HITS-focused graph</span>
 <span class="c1"># Hubs (H1,H2) → Authorities (A1,A2,A3)</span>
 <span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
-    <span class="s1">&#39;source&#39;</span><span class="p">:</span> <span class="p">[</span><span class="s1">&#39;H1&#39;</span><span class="p">,</span><span class="s1">&#39;H1&#39;</span><span class="p">,</span><span class="s1">&#39;H1&#39;</span><span class="p">,</span><span class="s1">&#39;H2&#39;</span><span class="p">,</span><span class="s1">&#39;H2&#39;</span><span class="p">,</span><span class="s1">&#39;H2&#39;</span><span class="p">],</span>
-    <span class="s1">&#39;target&#39;</span><span class="p">:</span> <span class="p">[</span><span class="s1">&#39;A1&#39;</span><span class="p">,</span><span class="s1">&#39;A2&#39;</span><span class="p">,</span><span class="s1">&#39;A3&#39;</span><span class="p">,</span><span class="s1">&#39;A1&#39;</span><span class="p">,</span><span class="s1">&#39;A2&#39;</span><span class="p">,</span><span class="s1">&#39;A3&#39;</span><span class="p">],</span>
-    <span class="s1">&#39;weight&#39;</span><span class="p">:</span> <span class="p">[</span><span class="mi">3</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span>
+    <span class="s1">'source'</span><span class="p">:</span> <span class="p">[</span><span class="s1">'H1'</span><span class="p">,</span><span class="s1">'H1'</span><span class="p">,</span><span class="s1">'H1'</span><span class="p">,</span><span class="s1">'H2'</span><span class="p">,</span><span class="s1">'H2'</span><span class="p">,</span><span class="s1">'H2'</span><span class="p">],</span>
+    <span class="s1">'target'</span><span class="p">:</span> <span class="p">[</span><span class="s1">'A1'</span><span class="p">,</span><span class="s1">'A2'</span><span class="p">,</span><span class="s1">'A3'</span><span class="p">,</span><span class="s1">'A1'</span><span class="p">,</span><span class="s1">'A2'</span><span class="p">,</span><span class="s1">'A3'</span><span class="p">],</span>
+    <span class="s1">'weight'</span><span class="p">:</span> <span class="p">[</span><span class="mi">3</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span>
 <span class="p">})</span>
 
 <span class="c1"># Most important nodes:</span>
@@ -184,7 +195,7 @@
 <span class="c1">#   Hubs: H1, H2</span>
 
 <span class="n">d3</span> <span class="o">=</span> <span class="n">D3Blocks</span><span class="p">()</span>
-<span class="n">d3</span><span class="o">.</span><span class="n">d3graph</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">filepath</span><span class="o">=</span><span class="s1">&#39;hits_graph.html&#39;</span><span class="p">)</span>
+<span class="n">d3</span><span class="o">.</span><span class="n">d3graph</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">filepath</span><span class="o">=</span><span class="s1">'hits_graph.html'</span><span class="p">)</span>
 </pre></div>
 </div>
 </section>
@@ -201,15 +212,15 @@
 <span class="c1"># Degree-focused graph</span>
 <span class="c1"># X connects to many nodes with strong weights → highest degree centrality</span>
 <span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
-    <span class="s1">&#39;source&#39;</span><span class="p">:</span> <span class="p">[</span><span class="s1">&#39;X&#39;</span><span class="p">,</span><span class="s1">&#39;X&#39;</span><span class="p">,</span><span class="s1">&#39;X&#39;</span><span class="p">,</span><span class="s1">&#39;X&#39;</span><span class="p">,</span><span class="s1">&#39;X&#39;</span><span class="p">,</span><span class="s1">&#39;A&#39;</span><span class="p">,</span><span class="s1">&#39;B&#39;</span><span class="p">,</span><span class="s1">&#39;C&#39;</span><span class="p">],</span>
-    <span class="s1">&#39;target&#39;</span><span class="p">:</span> <span class="p">[</span><span class="s1">&#39;A&#39;</span><span class="p">,</span><span class="s1">&#39;B&#39;</span><span class="p">,</span><span class="s1">&#39;C&#39;</span><span class="p">,</span><span class="s1">&#39;D&#39;</span><span class="p">,</span><span class="s1">&#39;E&#39;</span><span class="p">,</span><span class="s1">&#39;F&#39;</span><span class="p">,</span><span class="s1">&#39;G&#39;</span><span class="p">,</span><span class="s1">&#39;H&#39;</span><span class="p">],</span>
-    <span class="s1">&#39;weight&#39;</span><span class="p">:</span> <span class="p">[</span><span class="mi">5</span><span class="p">,</span><span class="mi">4</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span>
+    <span class="s1">'source'</span><span class="p">:</span> <span class="p">[</span><span class="s1">'X'</span><span class="p">,</span><span class="s1">'X'</span><span class="p">,</span><span class="s1">'X'</span><span class="p">,</span><span class="s1">'X'</span><span class="p">,</span><span class="s1">'X'</span><span class="p">,</span><span class="s1">'A'</span><span class="p">,</span><span class="s1">'B'</span><span class="p">,</span><span class="s1">'C'</span><span class="p">],</span>
+    <span class="s1">'target'</span><span class="p">:</span> <span class="p">[</span><span class="s1">'A'</span><span class="p">,</span><span class="s1">'B'</span><span class="p">,</span><span class="s1">'C'</span><span class="p">,</span><span class="s1">'D'</span><span class="p">,</span><span class="s1">'E'</span><span class="p">,</span><span class="s1">'F'</span><span class="p">,</span><span class="s1">'G'</span><span class="p">,</span><span class="s1">'H'</span><span class="p">],</span>
+    <span class="s1">'weight'</span><span class="p">:</span> <span class="p">[</span><span class="mi">5</span><span class="p">,</span><span class="mi">4</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span>
 <span class="p">})</span>
 
 <span class="c1"># Most important node for Degree Centrality: X</span>
 
 <span class="n">d3</span> <span class="o">=</span> <span class="n">D3Blocks</span><span class="p">()</span>
-<span class="n">d3</span><span class="o">.</span><span class="n">d3graph</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">filepath</span><span class="o">=</span><span class="s1">&#39;degree_graph.html&#39;</span><span class="p">)</span>
+<span class="n">d3</span><span class="o">.</span><span class="n">d3graph</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">filepath</span><span class="o">=</span><span class="s1">'degree_graph.html'</span><span class="p">)</span>
 </pre></div>
 </div>
 </section>
@@ -222,15 +233,15 @@
 <span class="c1"># Closeness-focused graph</span>
 <span class="c1"># C is the center of a star → shortest paths to all nodes → highest closeness</span>
 <span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
-    <span class="s1">&#39;source&#39;</span><span class="p">:</span> <span class="p">[</span><span class="s1">&#39;C&#39;</span><span class="p">,</span><span class="s1">&#39;C&#39;</span><span class="p">,</span><span class="s1">&#39;C&#39;</span><span class="p">,</span><span class="s1">&#39;C&#39;</span><span class="p">,</span><span class="s1">&#39;C&#39;</span><span class="p">],</span>
-    <span class="s1">&#39;target&#39;</span><span class="p">:</span> <span class="p">[</span><span class="s1">&#39;A&#39;</span><span class="p">,</span><span class="s1">&#39;B&#39;</span><span class="p">,</span><span class="s1">&#39;D&#39;</span><span class="p">,</span><span class="s1">&#39;E&#39;</span><span class="p">,</span><span class="s1">&#39;F&#39;</span><span class="p">],</span>
-    <span class="s1">&#39;weight&#39;</span><span class="p">:</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span>
+    <span class="s1">'source'</span><span class="p">:</span> <span class="p">[</span><span class="s1">'C'</span><span class="p">,</span><span class="s1">'C'</span><span class="p">,</span><span class="s1">'C'</span><span class="p">,</span><span class="s1">'C'</span><span class="p">,</span><span class="s1">'C'</span><span class="p">],</span>
+    <span class="s1">'target'</span><span class="p">:</span> <span class="p">[</span><span class="s1">'A'</span><span class="p">,</span><span class="s1">'B'</span><span class="p">,</span><span class="s1">'D'</span><span class="p">,</span><span class="s1">'E'</span><span class="p">,</span><span class="s1">'F'</span><span class="p">],</span>
+    <span class="s1">'weight'</span><span class="p">:</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span>
 <span class="p">})</span>
 
 <span class="c1"># Most important node for Closeness Centrality: C</span>
 
 <span class="n">d3</span> <span class="o">=</span> <span class="n">D3Blocks</span><span class="p">()</span>
-<span class="n">d3</span><span class="o">.</span><span class="n">d3graph</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">filepath</span><span class="o">=</span><span class="s1">&#39;closeness_graph.html&#39;</span><span class="p">)</span>
+<span class="n">d3</span><span class="o">.</span><span class="n">d3graph</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">filepath</span><span class="o">=</span><span class="s1">'closeness_graph.html'</span><span class="p">)</span>
 </pre></div>
 </div>
 </section>
@@ -243,15 +254,15 @@
 <span class="c1"># Betweenness-focused graph</span>
 <span class="c1"># M is the only connector between two clusters → highest betweenness</span>
 <span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
-    <span class="s1">&#39;source&#39;</span><span class="p">:</span> <span class="p">[</span><span class="s1">&#39;A&#39;</span><span class="p">,</span><span class="s1">&#39;B&#39;</span><span class="p">,</span><span class="s1">&#39;C&#39;</span><span class="p">,</span><span class="s1">&#39;M&#39;</span><span class="p">,</span><span class="s1">&#39;M&#39;</span><span class="p">,</span><span class="s1">&#39;X&#39;</span><span class="p">,</span><span class="s1">&#39;Y&#39;</span><span class="p">,</span><span class="s1">&#39;Z&#39;</span><span class="p">],</span>
-    <span class="s1">&#39;target&#39;</span><span class="p">:</span> <span class="p">[</span><span class="s1">&#39;M&#39;</span><span class="p">,</span><span class="s1">&#39;M&#39;</span><span class="p">,</span><span class="s1">&#39;M&#39;</span><span class="p">,</span><span class="s1">&#39;X&#39;</span><span class="p">,</span><span class="s1">&#39;Y&#39;</span><span class="p">,</span><span class="s1">&#39;M&#39;</span><span class="p">,</span><span class="s1">&#39;M&#39;</span><span class="p">,</span><span class="s1">&#39;M&#39;</span><span class="p">],</span>
-    <span class="s1">&#39;weight&#39;</span><span class="p">:</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span>
+    <span class="s1">'source'</span><span class="p">:</span> <span class="p">[</span><span class="s1">'A'</span><span class="p">,</span><span class="s1">'B'</span><span class="p">,</span><span class="s1">'C'</span><span class="p">,</span><span class="s1">'M'</span><span class="p">,</span><span class="s1">'M'</span><span class="p">,</span><span class="s1">'X'</span><span class="p">,</span><span class="s1">'Y'</span><span class="p">,</span><span class="s1">'Z'</span><span class="p">],</span>
+    <span class="s1">'target'</span><span class="p">:</span> <span class="p">[</span><span class="s1">'M'</span><span class="p">,</span><span class="s1">'M'</span><span class="p">,</span><span class="s1">'M'</span><span class="p">,</span><span class="s1">'X'</span><span class="p">,</span><span class="s1">'Y'</span><span class="p">,</span><span class="s1">'M'</span><span class="p">,</span><span class="s1">'M'</span><span class="p">,</span><span class="s1">'M'</span><span class="p">],</span>
+    <span class="s1">'weight'</span><span class="p">:</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span>
 <span class="p">})</span>
 
 <span class="c1"># Most important node for Betweenness Centrality: M</span>
 
 <span class="n">d3</span> <span class="o">=</span> <span class="n">D3Blocks</span><span class="p">()</span>
-<span class="n">d3</span><span class="o">.</span><span class="n">d3graph</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">filepath</span><span class="o">=</span><span class="s1">&#39;betweenness_graph.html&#39;</span><span class="p">)</span>
+<span class="n">d3</span><span class="o">.</span><span class="n">d3graph</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">filepath</span><span class="o">=</span><span class="s1">'betweenness_graph.html'</span><span class="p">)</span>
 </pre></div>
 </div>
 </section>
@@ -270,24 +281,119 @@ To create a null distribution for a network, we can repeatedly generate randomiz
 <span class="n">d3</span> <span class="o">=</span> <span class="n">d3graph</span><span class="p">()</span>
 
 <span class="c1"># Load example data</span>
-<span class="n">df</span> <span class="o">=</span> <span class="n">d3</span><span class="o">.</span><span class="n">import_example</span><span class="p">(</span><span class="s1">&#39;socialmedia&#39;</span><span class="p">)</span>
+<span class="n">df</span> <span class="o">=</span> <span class="n">d3</span><span class="o">.</span><span class="n">import_example</span><span class="p">(</span><span class="s1">'socialmedia'</span><span class="p">)</span>
 
 <span class="c1"># Slice first 1000 rows for demonstration purposes</span>
 <span class="n">df</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="mi">0</span><span class="p">:</span><span class="mi">2000</span><span class="p">]</span>
 
 <span class="c1"># Create adjmat</span>
-<span class="n">adjmat</span> <span class="o">=</span> <span class="n">vec2adjmat</span><span class="p">(</span><span class="n">source</span><span class="o">=</span><span class="n">df</span><span class="p">[</span><span class="s1">&#39;source&#39;</span><span class="p">],</span> <span class="n">target</span><span class="o">=</span><span class="n">df</span><span class="p">[</span><span class="s1">&#39;target&#39;</span><span class="p">],</span> <span class="n">weight</span><span class="o">=</span><span class="n">df</span><span class="p">[</span><span class="s1">&#39;weight&#39;</span><span class="p">])</span>
+<span class="n">adjmat</span> <span class="o">=</span> <span class="n">vec2adjmat</span><span class="p">(</span><span class="n">source</span><span class="o">=</span><span class="n">df</span><span class="p">[</span><span class="s1">'source'</span><span class="p">],</span> <span class="n">target</span><span class="o">=</span><span class="n">df</span><span class="p">[</span><span class="s1">'target'</span><span class="p">],</span> <span class="n">weight</span><span class="o">=</span><span class="n">df</span><span class="p">[</span><span class="s1">'weight'</span><span class="p">])</span>
 
 <span class="c1"># Create graph</span>
 <span class="n">d3</span><span class="o">.</span><span class="n">graph</span><span class="p">(</span><span class="n">adjmat</span><span class="p">)</span>
 
 <span class="c1"># Compute node significance for specified network statistic</span>
-<span class="n">d3</span><span class="o">.</span><span class="n">network_significance</span><span class="p">(</span><span class="n">adjmat</span><span class="p">,</span> <span class="s1">&#39;pagerank&#39;</span><span class="p">,</span> <span class="n">n_top</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">n_random</span><span class="o">=</span><span class="mi">1000</span><span class="p">)</span>
+<span class="n">d3</span><span class="o">.</span><span class="n">network_significance</span><span class="p">(</span><span class="n">adjmat</span><span class="p">,</span> <span class="s1">'pagerank'</span><span class="p">,</span> <span class="n">n_top</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">n_random</span><span class="o">=</span><span class="mi">1000</span><span class="p">)</span>
 
 <span class="c1"># Show graph with custom specific settings</span>
 <span class="n">d3</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
 </pre></div>
 </div>
+</section>
+<section id="statistical-enrichment-of-selected-nodes">
+<span id="statistical-enrichment"></span><h1>Statistical Enrichment of Selected Nodes<a class="headerlink" href="#statistical-enrichment-of-selected-nodes" title="Link to this heading"></a></h1>
+<p>Statistical testing, as described above, assesses whether the <em>scores of individual nodes</em> are unlikely to occur by chance. A complementary question is: <strong>what do the nodes that I selected have in common?</strong> After spotting an interesting group of nodes in the interactive network, you may want to know whether they belong to the same cluster, or whether their PageRank or betweenness is significantly higher than for the rest of the network. The statistical enrichment answers this directly in the HTML output, without writing additional code: select the nodes of interest, and every available node property is tested for over-representation (categorical properties) or a significant shift (numeric properties) in the selection compared to all other nodes.</p>
+<section id="select-nodes">
+<h2>Select nodes<a class="headerlink" href="#select-nodes" title="Link to this heading"></a></h2>
+<p>Selecting nodes is done in <em>select mode</em>, which is activated with the <strong>Select</strong> button in the top panel (the button reads <em>Select: On</em> when active).</p>
+<ul class="simple">
+<li><p><strong>Drag</strong> a rectangle to select all nodes inside it. A new rectangle replaces the previous selection.</p></li>
+<li><p><strong>Shift + drag</strong> adds the nodes inside the rectangle to the current selection.</p></li>
+<li><p><strong>Click a node</strong> to add it to, or remove it from, the selection.</p></li>
+<li><p><strong>Click on the background</strong>, press <strong>Esc</strong>, or click the <strong>N selected ✕</strong> label in the top panel to clear the selection.</p></li>
+</ul>
+<p>Selected nodes are shown with a teal border. While select mode is active, dragging nodes, panning, and the click highlight are disabled, but zooming with the mouse wheel still works. After switching select mode off, the selection is kept and the normal click behavior is restored. The selection is also kept when the edge threshold slider is changed. Select mode is operated with the mouse; touch is not supported.</p>
+</section>
+<section id="compute-associations">
+<h2>Compute associations<a class="headerlink" href="#compute-associations" title="Link to this heading"></a></h2>
+<p>Open the <strong>Statistical Enrichments</strong> panel in the left side panel and click <strong>Compute Associations</strong>. The button is enabled as soon as at least one node is selected. The results are shown in a panel at the bottom of the page, which can be resized by dragging its top handle and closed with the cross. Two settings can be changed in the panel:</p>
+<ul class="simple">
+<li><p><strong>Alpha cutoff</strong>: Only associations with an adjusted p-value at or below this value are reported (default: 0.05).</p></li>
+<li><p><strong>Multiple testing</strong>: The correction for multiple testing, either <em>Holm</em> (default) or <em>Bonferroni</em>.</p></li>
+</ul>
+</section>
+<section id="tested-variables">
+<h2>Tested variables<a class="headerlink" href="#tested-variables" title="Link to this heading"></a></h2>
+<p>The <strong>Variables</strong> panel lists the node properties that are tested. A variable can be excluded with its checkbox, and its type can be switched between <em>Numeric</em> and <em>Category</em>. The following variables are available:</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 25.0%" />
+<col style="width: 12.0%" />
+<col style="width: 63.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Variable</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>group</p></td>
+<td><p>Category</p></td>
+<td><p>The Louvain cluster of the node, shown as g0, g1, and so on. It is available when the nodes are colored using <code class="docutils literal notranslate"><span class="pre">color='cluster'</span></code>, which is the default in <a class="reference internal" href="d3graph.d3graph.html#d3graph.d3graph.d3graph.graph" title="d3graph.d3graph.d3graph.graph"><code class="xref py py-func docutils literal notranslate"><span class="pre">d3graph.d3graph.d3graph.graph()</span></code></a>.</p></td>
+</tr>
+<tr class="row-odd"><td><p>marker</p></td>
+<td><p>Category</p></td>
+<td><p>The node shape that is set with <code class="docutils literal notranslate"><span class="pre">marker</span></code> in <a class="reference internal" href="d3graph.d3graph.html#d3graph.d3graph.d3graph.set_node_properties" title="d3graph.d3graph.d3graph.set_node_properties"><code class="xref py py-func docutils literal notranslate"><span class="pre">d3graph.d3graph.d3graph.set_node_properties()</span></code></a>. It is only available when the nodes use more than one shape.</p></td>
+</tr>
+<tr class="row-even"><td><p>PageRank, HITS (Hub), HITS (Authority), Degree Centrality, Closeness Centrality, Betweenness Centrality</p></td>
+<td><p>Numeric</p></td>
+<td><p>The network statistics described above. They are computed in the browser with the same definitions as in the <strong>Network Statistic</strong> panel, using the edges that are currently shown (see the edge threshold slider).</p></td>
+</tr>
+</tbody>
+</table>
+<p>A variable that has only a single value in the network is skipped because there is nothing to test.</p>
+</section>
+<section id="statistical-tests">
+<h2>Statistical tests<a class="headerlink" href="#statistical-tests" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>Categorical variables</strong> (such as <em>group</em>): for each category, a one-sided hypergeometric test determines the probability that at least as many selected nodes belong to that category as observed, if the nodes were selected at random. Categories with fewer than two nodes in the network are not tested.</p></li>
+<li><p><strong>Numeric variables</strong> (such as <em>PageRank</em>): a two-sided Wilcoxon rank-sum test (Mann-Whitney U, normal approximation) compares the values of the selected nodes with the values of all other nodes.</p></li>
+</ul>
+<p>Because many variables and categories are tested at once, the p-values are corrected for multiple testing using the Holm step-down procedure (default) or the Bonferroni correction. Only associations for which the adjusted p-value is at or below the alpha cutoff are reported.</p>
+</section>
+<section id="read-the-results">
+<h2>Read the results<a class="headerlink" href="#read-the-results" title="Link to this heading"></a></h2>
+<p>The results table contains one row per significant association, with the columns <em>P</em>, <em>P (adj)</em>, <em>Property</em>, <em>Value</em>, and <em>Effect</em>.</p>
+<ul class="simple">
+<li><p>For categorical variables, the effect shows how many of the selected nodes have that value, and how many nodes in the network have it in total. For example, <em>6 of 6 selected have it (6 total in network)</em> means that all selected nodes have that value, and no other node in the network has it.</p></li>
+<li><p>For numeric variables, the effect shows whether the values are significantly higher or lower in the selection, together with the mean, standard deviation, and median of the selected nodes, and the mean and median of all other nodes.</p></li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The network statistics are computed on the edges that are shown at the moment of clicking <em>Compute Associations</em>. Changing the edge threshold slider closes the results panel but keeps the selection; click <em>Compute Associations</em> again to update the results.
+If all nodes are selected, there is nothing to contrast against and no associations are reported.</p>
+</div>
+</section>
+<section id="example">
+<h2>Example<a class="headerlink" href="#example" title="Link to this heading"></a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">d3graph</span><span class="w"> </span><span class="kn">import</span> <span class="n">d3graph</span>
+
+<span class="c1"># Initialize</span>
+<span class="n">d3</span> <span class="o">=</span> <span class="n">d3graph</span><span class="p">()</span>
+
+<span class="c1"># Load karate example</span>
+<span class="n">adjmat</span><span class="p">,</span> <span class="n">df</span> <span class="o">=</span> <span class="n">d3</span><span class="o">.</span><span class="n">import_example</span><span class="p">(</span><span class="s1">'karate'</span><span class="p">)</span>
+
+<span class="c1"># Create the graph. By default the nodes are colored by Louvain cluster,</span>
+<span class="c1"># and the cluster membership becomes the variable "group".</span>
+<span class="n">d3</span><span class="o">.</span><span class="n">graph</span><span class="p">(</span><span class="n">adjmat</span><span class="p">)</span>
+
+<span class="c1"># Show the graph. Select nodes in the browser and click "Compute Associations".</span>
+<span class="n">d3</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>The selection and the statistical enrichment are part of the side panels, and can be switched off with <code class="docutils literal notranslate"><span class="pre">d3.show(show_side_panel=False)</span></code>.</p>
 <hr>
 <center>
         <script async src="https://media.ethicalads.io/media/client/ethicalads.min.js"></script>
@@ -296,6 +402,7 @@ To create a null distribution for a network, we can repeatedly generate randomiz
         <div data-ea-publisher="erdogantgithubio" data-ea-type="image" data-ea-style="stickybox"></div>
 </center>
 <hr></section>
+</section>
 
 
            </div>

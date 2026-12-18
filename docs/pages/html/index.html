@@ -66,6 +66,7 @@
 <li class="toctree-l1"><a class="reference internal" href="Node%20properties.html">Node properties</a></li>
 <li class="toctree-l1"><a class="reference internal" href="Edge%20properties.html">Edge properties</a></li>
 <li class="toctree-l1"><a class="reference internal" href="On%20Click%20Actions.html">On Click Actions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="On%20Click%20Actions.html#click-actions-in-select-mode">Click actions in select mode</a></li>
 <li class="toctree-l1"><a class="reference internal" href="Slider%20Properties.html">Slider Properties</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Network Statistics</span></p>
@@ -73,6 +74,7 @@
 <li class="toctree-l1"><a class="reference internal" href="network_statistics.html">Network Statistics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="network_statistics.html#network-clustering">Network Clustering</a></li>
 <li class="toctree-l1"><a class="reference internal" href="network_statistics.html#statistical-testing">Statistical Testing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="network_statistics.html#statistical-enrichment-of-selected-nodes">Statistical Enrichment of Selected Nodes</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Examples</span></p>
 <ul>
@@ -103,6 +105,7 @@
 <li class="toctree-l1"><a class="reference internal" href="d3graph.d3graph.html#d3graph.d3graph.make_graph"><code class="docutils literal notranslate"><span class="pre">make_graph()</span></code></a></li>
 <li class="toctree-l1"><a class="reference internal" href="d3graph.d3graph.html#d3graph.d3graph.nodes2G"><code class="docutils literal notranslate"><span class="pre">nodes2G()</span></code></a></li>
 <li class="toctree-l1"><a class="reference internal" href="d3graph.d3graph.html#d3graph.d3graph.remove_special_chars"><code class="docutils literal notranslate"><span class="pre">remove_special_chars()</span></code></a></li>
+<li class="toctree-l1"><a class="reference internal" href="d3graph.d3graph.html#d3graph.d3graph.resolve_color_background"><code class="docutils literal notranslate"><span class="pre">resolve_color_background()</span></code></a></li>
 <li class="toctree-l1"><a class="reference internal" href="d3graph.d3graph.html#d3graph.d3graph.set_logger"><code class="docutils literal notranslate"><span class="pre">set_logger()</span></code></a></li>
 <li class="toctree-l1"><a class="reference internal" href="d3graph.d3graph.html#d3graph.d3graph.vec2adjmat"><code class="docutils literal notranslate"><span class="pre">vec2adjmat()</span></code></a></li>
 </ul>
@@ -144,7 +147,7 @@
 <p class="admonition-title">Note</p>
 <p><a class="reference external" href="https://medium.com/data-science-collective/d3blocks-the-python-library-to-create-interactive-standalone-and-beautiful-d3-js-charts-ef8c65286e86">D3Blocks: The Python Library to Create Interactive and Standalone D3js Charts.</a></p>
 </div>
-<iframe src="https://erdogant.github.io\docs\d3blocks\d3graph_example3.html" height="775px" width="775px", frameBorder="0"></iframe><p>The <code class="docutils literal notranslate"><span class="pre">d3graph</span></code> library is a Python library that is built on D3 and creates a stand-alone, and interactive force-directed network graph. It allows the creation, manipulation, and study of the structure, dynamics, and functions of complex networks. The input data is an adjacency matrix for which the columns and indexes are the nodes and the elements with a value of one or larger are considered to be an edge. The output is a single HTML file that contains the interactive force-directed graph. <code class="docutils literal notranslate"><span class="pre">d3graph</span></code> has several features, among them a slider that can break the edges of the network based on the edge value, a double click on a node will highlight the node and its connected edges and many more options to customize the network based on the edge and node properties.</p>
+<iframe src="https://erdogant.github.io\docs\d3graph/d3graph/energy_1.html" height="775px" width="775px", frameBorder="0"></iframe><p>The <code class="docutils literal notranslate"><span class="pre">d3graph</span></code> library is a Python library that is built on D3 and creates a stand-alone, and interactive force-directed network graph. It allows the creation, manipulation, and study of the structure, dynamics, and functions of complex networks. The input data is an adjacency matrix for which the columns and indexes are the nodes and the elements with a value of one or larger are considered to be an edge. The output is a single HTML file that contains the interactive force-directed graph. <code class="docutils literal notranslate"><span class="pre">d3graph</span></code> has several features, among them a slider that can break the edges of the network based on the edge value, a double click on a node will highlight the node and its connected edges and many more options to customize the network based on the edge and node properties. Nodes can also be selected directly in the browser (with the Select button and by dragging a rectangle) and tested for statistical enrichment: which node properties, such as cluster membership or network statistics, are significantly over-represented or shifted in the selection compared to the rest of the network.</p>
 <hr class="docutils" />
 <div class="admonition note">
 <p class="admonition-title">Note</p>
@@ -188,6 +191,7 @@ Report bugs, issues and feature extensions at <a class="reference external" href
 <li class="toctree-l1"><a class="reference internal" href="Node%20properties.html">Node properties</a></li>
 <li class="toctree-l1"><a class="reference internal" href="Edge%20properties.html">Edge properties</a></li>
 <li class="toctree-l1"><a class="reference internal" href="On%20Click%20Actions.html">On Click Actions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="On%20Click%20Actions.html#click-actions-in-select-mode">Click actions in select mode</a></li>
 <li class="toctree-l1"><a class="reference internal" href="Slider%20Properties.html">Slider Properties</a></li>
 </ul>
 </div>
@@ -197,6 +201,7 @@ Report bugs, issues and feature extensions at <a class="reference external" href
 <li class="toctree-l1"><a class="reference internal" href="network_statistics.html">Network Statistics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="network_statistics.html#network-clustering">Network Clustering</a></li>
 <li class="toctree-l1"><a class="reference internal" href="network_statistics.html#statistical-testing">Statistical Testing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="network_statistics.html#statistical-enrichment-of-selected-nodes">Statistical Enrichment of Selected Nodes</a></li>
 </ul>
 </div>
 <div class="toctree-wrapper compound">
@@ -231,6 +236,7 @@ Report bugs, issues and feature extensions at <a class="reference external" href
 <li class="toctree-l1"><a class="reference internal" href="d3graph.d3graph.html#d3graph.d3graph.make_graph"><code class="docutils literal notranslate"><span class="pre">make_graph()</span></code></a></li>
 <li class="toctree-l1"><a class="reference internal" href="d3graph.d3graph.html#d3graph.d3graph.nodes2G"><code class="docutils literal notranslate"><span class="pre">nodes2G()</span></code></a></li>
 <li class="toctree-l1"><a class="reference internal" href="d3graph.d3graph.html#d3graph.d3graph.remove_special_chars"><code class="docutils literal notranslate"><span class="pre">remove_special_chars()</span></code></a></li>
+<li class="toctree-l1"><a class="reference internal" href="d3graph.d3graph.html#d3graph.d3graph.resolve_color_background"><code class="docutils literal notranslate"><span class="pre">resolve_color_background()</span></code></a></li>
 <li class="toctree-l1"><a class="reference internal" href="d3graph.d3graph.html#d3graph.d3graph.set_logger"><code class="docutils literal notranslate"><span class="pre">set_logger()</span></code></a></li>
 <li class="toctree-l1"><a class="reference internal" href="d3graph.d3graph.html#d3graph.d3graph.vec2adjmat"><code class="docutils literal notranslate"><span class="pre">vec2adjmat()</span></code></a></li>
 </ul>

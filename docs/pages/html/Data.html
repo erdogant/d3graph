@@ -71,6 +71,7 @@
 <li class="toctree-l1"><a class="reference internal" href="Node%20properties.html">Node properties</a></li>
 <li class="toctree-l1"><a class="reference internal" href="Edge%20properties.html">Edge properties</a></li>
 <li class="toctree-l1"><a class="reference internal" href="On%20Click%20Actions.html">On Click Actions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="On%20Click%20Actions.html#click-actions-in-select-mode">Click actions in select mode</a></li>
 <li class="toctree-l1"><a class="reference internal" href="Slider%20Properties.html">Slider Properties</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Network Statistics</span></p>
@@ -78,6 +79,7 @@
 <li class="toctree-l1"><a class="reference internal" href="network_statistics.html">Network Statistics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="network_statistics.html#network-clustering">Network Clustering</a></li>
 <li class="toctree-l1"><a class="reference internal" href="network_statistics.html#statistical-testing">Statistical Testing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="network_statistics.html#statistical-enrichment-of-selected-nodes">Statistical Enrichment of Selected Nodes</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Examples</span></p>
 <ul>
@@ -108,6 +110,7 @@
 <li class="toctree-l1"><a class="reference internal" href="d3graph.d3graph.html#d3graph.d3graph.make_graph"><code class="docutils literal notranslate"><span class="pre">make_graph()</span></code></a></li>
 <li class="toctree-l1"><a class="reference internal" href="d3graph.d3graph.html#d3graph.d3graph.nodes2G"><code class="docutils literal notranslate"><span class="pre">nodes2G()</span></code></a></li>
 <li class="toctree-l1"><a class="reference internal" href="d3graph.d3graph.html#d3graph.d3graph.remove_special_chars"><code class="docutils literal notranslate"><span class="pre">remove_special_chars()</span></code></a></li>
+<li class="toctree-l1"><a class="reference internal" href="d3graph.d3graph.html#d3graph.d3graph.resolve_color_background"><code class="docutils literal notranslate"><span class="pre">resolve_color_background()</span></code></a></li>
 <li class="toctree-l1"><a class="reference internal" href="d3graph.d3graph.html#d3graph.d3graph.set_logger"><code class="docutils literal notranslate"><span class="pre">set_logger()</span></code></a></li>
 <li class="toctree-l1"><a class="reference internal" href="d3graph.d3graph.html#d3graph.d3graph.vec2adjmat"><code class="docutils literal notranslate"><span class="pre">vec2adjmat()</span></code></a></li>
 </ul>
@@ -196,7 +199,7 @@
 <span class="c1"># Initialize</span>
 <span class="n">d3</span> <span class="o">=</span> <span class="n">d3graph</span><span class="p">()</span>
 <span class="c1"># Load example</span>
-<span class="n">adjmat</span> <span class="o">=</span> <span class="n">d3</span><span class="o">.</span><span class="n">import_example</span><span class="p">(</span><span class="s1">&#39;bigbang&#39;</span><span class="p">)</span>
+<span class="n">adjmat</span> <span class="o">=</span> <span class="n">d3</span><span class="o">.</span><span class="n">import_example</span><span class="p">(</span><span class="s1">'bigbang'</span><span class="p">)</span>
 
 <span class="nb">print</span><span class="p">(</span><span class="n">adjmat</span><span class="p">)</span>
 <span class="c1"># target      Amy  Bernadette  Howard  Leonard  Penny  Rajesh  Sheldon</span>
@@ -220,9 +223,9 @@ In the following example we will create the <em>bigbang</em> network from scratc
 <span class="kn">from</span><span class="w"> </span><span class="nn">d3graph</span><span class="w"> </span><span class="kn">import</span> <span class="n">d3graph</span><span class="p">,</span> <span class="n">vec2adjmat</span>
 
 <span class="c1"># Source node names</span>
-<span class="n">source</span> <span class="o">=</span> <span class="p">[</span><span class="s1">&#39;Penny&#39;</span><span class="p">,</span> <span class="s1">&#39;Penny&#39;</span><span class="p">,</span> <span class="s1">&#39;Amy&#39;</span><span class="p">,</span> <span class="s1">&#39;Bernadette&#39;</span><span class="p">,</span> <span class="s1">&#39;Bernadette&#39;</span><span class="p">,</span> <span class="s1">&#39;Sheldon&#39;</span><span class="p">,</span> <span class="s1">&#39;Sheldon&#39;</span><span class="p">,</span> <span class="s1">&#39;Sheldon&#39;</span><span class="p">,</span> <span class="s1">&#39;Rajesh&#39;</span><span class="p">]</span>
+<span class="n">source</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'Penny'</span><span class="p">,</span> <span class="s1">'Penny'</span><span class="p">,</span> <span class="s1">'Amy'</span><span class="p">,</span> <span class="s1">'Bernadette'</span><span class="p">,</span> <span class="s1">'Bernadette'</span><span class="p">,</span> <span class="s1">'Sheldon'</span><span class="p">,</span> <span class="s1">'Sheldon'</span><span class="p">,</span> <span class="s1">'Sheldon'</span><span class="p">,</span> <span class="s1">'Rajesh'</span><span class="p">]</span>
 <span class="c1"># Target node names</span>
-<span class="n">target</span> <span class="o">=</span> <span class="p">[</span><span class="s1">&#39;Leonard&#39;</span><span class="p">,</span> <span class="s1">&#39;Amy&#39;</span><span class="p">,</span> <span class="s1">&#39;Bernadette&#39;</span><span class="p">,</span> <span class="s1">&#39;Rajesh&#39;</span><span class="p">,</span> <span class="s1">&#39;Howard&#39;</span><span class="p">,</span> <span class="s1">&#39;Howard&#39;</span><span class="p">,</span> <span class="s1">&#39;Leonard&#39;</span><span class="p">,</span> <span class="s1">&#39;Amy&#39;</span><span class="p">,</span> <span class="s1">&#39;Penny&#39;</span><span class="p">]</span>
+<span class="n">target</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'Leonard'</span><span class="p">,</span> <span class="s1">'Amy'</span><span class="p">,</span> <span class="s1">'Bernadette'</span><span class="p">,</span> <span class="s1">'Rajesh'</span><span class="p">,</span> <span class="s1">'Howard'</span><span class="p">,</span> <span class="s1">'Howard'</span><span class="p">,</span> <span class="s1">'Leonard'</span><span class="p">,</span> <span class="s1">'Amy'</span><span class="p">,</span> <span class="s1">'Penny'</span><span class="p">]</span>
 <span class="c1"># Edge Weights</span>
 <span class="n">weight</span> <span class="o">=</span> <span class="p">[</span><span class="mi">5</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span>
 
@@ -249,12 +252,12 @@ The following example will write the final HTML to a custom directory with a cus
 <span class="n">d3</span> <span class="o">=</span> <span class="n">d3graph</span><span class="p">()</span>
 
 <span class="c1"># Load example</span>
-<span class="n">adjmat</span> <span class="o">=</span> <span class="n">d3</span><span class="o">.</span><span class="n">import_example</span><span class="p">(</span><span class="s1">&#39;bigbang&#39;</span><span class="p">)</span>
+<span class="n">adjmat</span> <span class="o">=</span> <span class="n">d3</span><span class="o">.</span><span class="n">import_example</span><span class="p">(</span><span class="s1">'bigbang'</span><span class="p">)</span>
 
 <span class="n">d3</span><span class="o">.</span><span class="n">graph</span><span class="p">(</span><span class="n">adjmat</span><span class="p">)</span>
 
 <span class="c1"># Write to specified directory with custom filename</span>
-<span class="n">d3</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="n">filepath</span><span class="o">=</span><span class="s1">&#39;c://temp/d3graph_bigbang.html&#39;</span><span class="p">)</span>
+<span class="n">d3</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="n">filepath</span><span class="o">=</span><span class="s1">'c://temp/d3graph_bigbang.html'</span><span class="p">)</span>
 </pre></div>
 </div>
 <iframe src="https://erdogant.github.io/docs/d3blocks/d3graph_data_2.html" height="700px" width="850px", frameBorder="0"></iframe><hr>

@@ -118,10 +118,10 @@ d3.show()
 #%%  energy network: Energy 1
 from d3graph import d3graph, vec2adjmat
 d3 = d3graph()
-df = d3.import_example('energy')
+df = d3.import_example('karate')
 adjmat = vec2adjmat(source=df['source'], target=df['target'], weight=df['weight'])
 d3.graph(adjmat)
-d3.show(filepath=r'D:\REPOS\erdogant.github.io\docs\d3graph\d3graph/energy_1.html')
+d3.show(filepath=r'D:\REPOS\erdogant.github.io\docs\d3graph\d3graph/energy_1.html', figsize=(800,600))
 
 # energy network: Energy 2
 from d3graph import d3graph, vec2adjmat
@@ -152,7 +152,7 @@ d3 = d3graph()
 adjmat, df = d3.import_example('karate')
 d3.graph(adjmat)
 d3.set_node_properties(label=df['label'].values)
-d3.show()
+d3.show(filepath=r'D:\REPOS\erdogant.github.io\docs\d3graph\d3graph/karate_default.html', figsize=(800,600))
 
 # Tooltips example
 from d3graph import d3graph
@@ -164,8 +164,9 @@ tooltip = tooltip.values
 label = df['label'].values
 d3.set_node_properties(label=label, tooltip=tooltip, color=label, size='degree')
 d3.show()
+
 d3.set_node_properties(label=label, tooltip=tooltip, color=label, size='degree', minmax=[1, 20])
-d3.show()
+d3.show(filepath=r'D:\REPOS\erdogant.github.io\docs\d3graph\d3graph/karate_label_color.html', figsize=(800,600))
 
 #%% Example: Star Network (central hub with spokes)
 # Demonstrates: Custom node sizes/colors, tooltips, and a central hub

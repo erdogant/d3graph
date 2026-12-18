@@ -49,4 +49,10 @@ Keep original node color on click but set the stroke to grey and increase both n
 
 
 
+Click actions in select mode
+''''''''''''''''''''''''''''''
+
+When **select mode** is active (the *Select* button in the top panel), a click on a node does not highlight the node and its connections, and the ``click`` properties above are not applied. Instead, the click adds the node to, or removes it from, the selection that is used for the :ref:`statistical_enrichment`. Switch select mode off to return to the click actions described on this page.
+
+
 .. include:: add_bottom.add

@@ -70,6 +70,7 @@
 <li class="toctree-l1"><a class="reference internal" href="Node%20properties.html">Node properties</a></li>
 <li class="toctree-l1"><a class="reference internal" href="Edge%20properties.html">Edge properties</a></li>
 <li class="toctree-l1"><a class="reference internal" href="On%20Click%20Actions.html">On Click Actions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="On%20Click%20Actions.html#click-actions-in-select-mode">Click actions in select mode</a></li>
 <li class="toctree-l1"><a class="reference internal" href="Slider%20Properties.html">Slider Properties</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Network Statistics</span></p>
@@ -77,6 +78,7 @@
 <li class="toctree-l1"><a class="reference internal" href="network_statistics.html">Network Statistics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="network_statistics.html#network-clustering">Network Clustering</a></li>
 <li class="toctree-l1"><a class="reference internal" href="network_statistics.html#statistical-testing">Statistical Testing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="network_statistics.html#statistical-enrichment-of-selected-nodes">Statistical Enrichment of Selected Nodes</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Examples</span></p>
 <ul>
@@ -107,6 +109,7 @@
 <li class="toctree-l1"><a class="reference internal" href="d3graph.d3graph.html#d3graph.d3graph.make_graph"><code class="docutils literal notranslate"><span class="pre">make_graph()</span></code></a></li>
 <li class="toctree-l1"><a class="reference internal" href="d3graph.d3graph.html#d3graph.d3graph.nodes2G"><code class="docutils literal notranslate"><span class="pre">nodes2G()</span></code></a></li>
 <li class="toctree-l1"><a class="reference internal" href="d3graph.d3graph.html#d3graph.d3graph.remove_special_chars"><code class="docutils literal notranslate"><span class="pre">remove_special_chars()</span></code></a></li>
+<li class="toctree-l1"><a class="reference internal" href="d3graph.d3graph.html#d3graph.d3graph.resolve_color_background"><code class="docutils literal notranslate"><span class="pre">resolve_color_background()</span></code></a></li>
 <li class="toctree-l1"><a class="reference internal" href="d3graph.d3graph.html#d3graph.d3graph.set_logger"><code class="docutils literal notranslate"><span class="pre">set_logger()</span></code></a></li>
 <li class="toctree-l1"><a class="reference internal" href="d3graph.d3graph.html#d3graph.d3graph.vec2adjmat"><code class="docutils literal notranslate"><span class="pre">vec2adjmat()</span></code></a></li>
 </ul>
@@ -144,8 +147,8 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">d3graph</span><span class="w"> </span><span class="kn">import</span> <span class="n">d3graph</span><span class="p">,</span> <span class="n">vec2adjmat</span>
 
 <span class="c1"># Create example network</span>
-<span class="n">source</span> <span class="o">=</span> <span class="p">[</span><span class="s1">&#39;node A&#39;</span><span class="p">,</span><span class="s1">&#39;node F&#39;</span><span class="p">,</span><span class="s1">&#39;node B&#39;</span><span class="p">,</span><span class="s1">&#39;node B&#39;</span><span class="p">,</span><span class="s1">&#39;node B&#39;</span><span class="p">,</span><span class="s1">&#39;node A&#39;</span><span class="p">,</span><span class="s1">&#39;node C&#39;</span><span class="p">,</span><span class="s1">&#39;node Z&#39;</span><span class="p">]</span>
-<span class="n">target</span> <span class="o">=</span> <span class="p">[</span><span class="s1">&#39;node F&#39;</span><span class="p">,</span><span class="s1">&#39;node B&#39;</span><span class="p">,</span><span class="s1">&#39;node J&#39;</span><span class="p">,</span><span class="s1">&#39;node F&#39;</span><span class="p">,</span><span class="s1">&#39;node F&#39;</span><span class="p">,</span><span class="s1">&#39;node M&#39;</span><span class="p">,</span><span class="s1">&#39;node M&#39;</span><span class="p">,</span><span class="s1">&#39;node A&#39;</span><span class="p">]</span>
+<span class="n">source</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'node A'</span><span class="p">,</span><span class="s1">'node F'</span><span class="p">,</span><span class="s1">'node B'</span><span class="p">,</span><span class="s1">'node B'</span><span class="p">,</span><span class="s1">'node B'</span><span class="p">,</span><span class="s1">'node A'</span><span class="p">,</span><span class="s1">'node C'</span><span class="p">,</span><span class="s1">'node Z'</span><span class="p">]</span>
+<span class="n">target</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'node F'</span><span class="p">,</span><span class="s1">'node B'</span><span class="p">,</span><span class="s1">'node J'</span><span class="p">,</span><span class="s1">'node F'</span><span class="p">,</span><span class="s1">'node F'</span><span class="p">,</span><span class="s1">'node M'</span><span class="p">,</span><span class="s1">'node M'</span><span class="p">,</span><span class="s1">'node A'</span><span class="p">]</span>
 <span class="n">weight</span> <span class="o">=</span> <span class="p">[</span><span class="mf">5.56</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.64</span><span class="p">,</span> <span class="mf">0.23</span><span class="p">,</span> <span class="mf">0.9</span><span class="p">,</span> <span class="mf">3.28</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.45</span><span class="p">]</span>
 <span class="c1"># Convert to adjacency matrix</span>
 <span class="n">adjmat</span> <span class="o">=</span> <span class="n">vec2adjmat</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">target</span><span class="p">,</span> <span class="n">weight</span><span class="o">=</span><span class="n">weight</span><span class="p">)</span>
@@ -158,9 +161,9 @@
 <span class="n">d3</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
 
 <span class="c1"># Make changes in node properties</span>
-<span class="n">d3</span><span class="o">.</span><span class="n">set_node_properties</span><span class="p">(</span><span class="n">color</span><span class="o">=</span><span class="n">adjmat</span><span class="o">.</span><span class="n">columns</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="p">[</span><span class="s1">&#39;node 1&#39;</span><span class="p">,</span><span class="s1">&#39;node 2&#39;</span><span class="p">,</span><span class="s1">&#39;node 3&#39;</span><span class="p">,</span><span class="s1">&#39;node 4&#39;</span><span class="p">,</span><span class="s1">&#39;node 5&#39;</span><span class="p">,</span><span class="s1">&#39;node 6&#39;</span><span class="p">,</span><span class="s1">&#39;node 7&#39;</span><span class="p">])</span>
+<span class="n">d3</span><span class="o">.</span><span class="n">set_node_properties</span><span class="p">(</span><span class="n">color</span><span class="o">=</span><span class="n">adjmat</span><span class="o">.</span><span class="n">columns</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="p">[</span><span class="s1">'node 1'</span><span class="p">,</span><span class="s1">'node 2'</span><span class="p">,</span><span class="s1">'node 3'</span><span class="p">,</span><span class="s1">'node 4'</span><span class="p">,</span><span class="s1">'node 5'</span><span class="p">,</span><span class="s1">'node 6'</span><span class="p">,</span><span class="s1">'node 7'</span><span class="p">])</span>
 <span class="c1"># Plot</span>
-<span class="n">d3</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="n">filepath</span><span class="o">=</span><span class="s1">&#39;c://temp/&#39;</span><span class="p">)</span>
+<span class="n">d3</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="n">filepath</span><span class="o">=</span><span class="s1">'c://temp/'</span><span class="p">)</span>
 </pre></div>
 </div>
 </section>
