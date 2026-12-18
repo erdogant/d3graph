@@ -4,10 +4,7 @@ D3Graph
 |python| |pypi| |docs| |LOC| |downloads_month| |downloads_total| |license| |forks| |open issues| |project status| |medium| |colab| |donate|
 
 .. note::
-	`D3Graph: Creating beautiful stand-alone interactive D3 network charts with Python. <https://medium.com/data-science-collective/d3blocks-the-python-library-to-create-interactive-standalone-and-beautiful-d3-js-charts-ef8c65286e86>`_
-
-.. note::
-	`D3Blocks: The Python Library to Create Interactive and Standalone D3js Charts. <https://medium.com/data-science-collective/d3blocks-the-python-library-to-create-interactive-standalone-and-beautiful-d3-js-charts-ef8c65286e86>`_
+	`D3Blocks: The Python Library to Create Interactive and Standalone D3js Charts. <https://erdogant.medium.com/d3blocks-the-sweet-spot-for-data-scientists-interactive-charts-without-deployment-friction-c7f576025510>`_
 
 
 .. raw:: html
