@@ -36,6 +36,12 @@
       body.dark-mode #graphContainer {
         background-color: {{ COLOR_BACKGROUND_DARK }};
       }
+      body .assoc-panel {
+        background: {{ COLOR_BACKGROUND_LIGHT }};
+      }
+      body.dark-mode .assoc-panel {
+        background: {{ COLOR_BACKGROUND_DARK }};
+      }
     </style>
 </head>
 <body{% if dark_mode %} class="dark-mode"{% endif %}>
@@ -84,9 +90,13 @@
 
     {% if show_top_panel %}
     <div class="top-panel">
-        <button id="darkModeSwitch" class="button-switch">{% if dark_mode %}☀ Light Mode{% else %}🌙 Dark Mode{% endif %}</button>
+        {% if show_side_panel %}
+        <span id="selectionCount" class="selection-count" style="display:none"></span>
+        <button id="selectModeBtn" class="button-switch" title="Drag to select nodes; Shift+drag adds to the selection; click a node to toggle it">Select</button>
+        {% endif %}
         <button id="edgeToggleButton" class="button-switch">Hide Edges</button>
         <button id="densityToggleButton" class="button-switch">{% if show_density %}Hide Density{% else %}Show Density{% endif %}</button>
+        <button id="darkModeSwitch" class="button-switch" title="Toggle light / dark mode" aria-label="Toggle light / dark mode">{% if dark_mode %}☀{% else %}🌙{% endif %}</button>
     </div>
     {% endif %}
 
@@ -176,6 +186,35 @@
     </div>
 </div>
 
+<!-- Side panel: statistical enrichment of the selected nodes (see associations.js).
+     Compute Associations is enabled only while nodes are selected. -->
+<div class="stats-panel collapsed" id="enrichPanel">
+    <div class="stats-panel-title">Statistical Enrichments<span class="stats-panel-toggle" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+    <div class="stats-panel-body">
+    <button id="assocButton" class="button-switch" type="button" title="Select nodes first" disabled>Compute Associations</button>
+    <div class="physics-control">
+        <label for="enrichAlphaInput">Alpha cutoff</label>
+        <input type="number" id="enrichAlphaInput" min="0" max="1" step="0.001" value="0.05">
+    </div>
+    <div class="physics-control">
+        <label for="enrichMultTestSelect">Multiple testing</label>
+        <select id="enrichMultTestSelect">
+            <option value="holm" selected>Holm</option>
+            <option value="bonferroni">Bonferroni</option>
+        </select>
+    </div>
+    </div>
+</div>
+
+<!-- Side panel: variables tested for enrichment (checkbox = include, dropdown = Numeric/Category) -->
+<div class="stats-panel collapsed" id="enrichVarsPanel">
+    <div class="stats-panel-title">Variables<span class="stats-panel-toggle" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+    <div class="stats-panel-body">
+    <div style="font-size:11px;opacity:0.6;margin-bottom:8px">Variables to test for significance:</div>
+    <div id="enrichVarList"></div>
+    </div>
+</div>
+
 <!-- Side panel: details for whichever node is currently selected, with browser-style back/forward navigation through previously viewed nodes -->
 <div class="stats-panel collapsed" id="nodeInfoPanel">
     <div class="stats-panel-title">Node Info<span class="stats-panel-toggle" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
@@ -190,6 +229,20 @@
     </div>
 </div>
 
+
+<!-- Bottom results panel for the enrichment analysis (opened by Compute Associations).
+     Not a .stats-panel on purpose: positionSidePanels() only sets its left inset. -->
+<div id="assocPanel" class="assoc-panel" role="dialog" aria-label="Associations">
+    <div id="assocPanelResizeHandle" title="Drag to resize" aria-label="Resize panel"></div>
+    <div class="assoc-panel-header">
+        <div>
+            <div class="assoc-panel-title" id="assocPanelTitle"></div>
+            <div class="assoc-panel-sub" id="assocPanelSub"></div>
+        </div>
+        <button type="button" class="assoc-panel-close" id="assocPanelClose" title="Close">&#10005;</button>
+    </div>
+    <div id="assocPanelBody" class="assoc-panel-body"></div>
+</div>
 
 {% endif %}
 
@@ -248,6 +301,7 @@
             // No top chrome at all (show_top_panel=False and no slider): stack
             // side panels from the top of the viewport instead of bailing out.
             var y = headerRow ? (headerRow.getBoundingClientRect().bottom + 8) : 10;
+            var sideRight = 0;
             panels.forEach(function (panel) {
                 panel.style.top = y + 'px';
                 panel.style.left = '10px';
@@ -259,6 +313,9 @@
                 // whatever viewport space actually remains below its own top.
                 panel.style.maxHeight = 'calc(100vh - ' + Math.round(y + 10) + 'px)';
                 y += panel.getBoundingClientRect().height + 8;
+                sideRight = Math.max(sideRight, panel.getBoundingClientRect().right);
+                var assocPanelEl = document.getElementById('assocPanel');
+                if (assocPanelEl) assocPanelEl.style.left = (sideRight + 10) + 'px';
             });
         }
         window.addEventListener('resize', positionSidePanels);
@@ -318,14 +375,14 @@
                 document.body.style.color = '#eee';
                 let graphBg = document.getElementById('graphContainer');
                 if (graphBg) graphBg.style.backgroundColor = BG_DARK;
-                if (darkSwitch) darkSwitch.textContent = '☀ Light Mode';
+                if (darkSwitch) darkSwitch.textContent = '☀';
             } else {
                 document.body.classList.remove('dark-mode');
                 document.body.style.backgroundColor = BG_LIGHT;
                 document.body.style.color = '';
                 let graphBg = document.getElementById('graphContainer');
                 if (graphBg) graphBg.style.backgroundColor = BG_LIGHT;
-                if (darkSwitch) darkSwitch.textContent = '🌙 Dark Mode';
+                if (darkSwitch) darkSwitch.textContent = '🌙';
             }
             if (window.d3graphSetDarkMode) window.d3graphSetDarkMode(on);
         }

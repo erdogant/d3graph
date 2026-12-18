@@ -544,3 +544,165 @@ h3 {
 }
 .search-hit .search-ring-yellow,
 .search-hit .search-ring-border { opacity: 1; }
+
+/* ---- Node selection (for statistical enrichment) ---- */
+.button-switch.active {
+  border-color: #1ABC9C;
+  color: #1ABC9C;
+}
+.selection-count {
+  display: inline-flex;
+  align-items: center;
+  margin: 8px 4px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: #1ABC9C;
+  color: #fff;
+  font-size: 13px;
+  font-family: "Helvetica", Arial, sans-serif;
+  cursor: pointer;
+  user-select: none;
+}
+/* Selected nodes: teal border + glow. !important so it wins over the inline
+   stroke that renderStatStyling()/click styling set, which also keeps it
+   correct under every Network Statistic mode and node-size multiplier. */
+.node.node-selected .node-shape {
+  stroke: #1ABC9C !important;
+  stroke-width: 3px !important;
+  filter: drop-shadow(0 0 3px #1ABC9C);
+}
+#graphContainer.select-mode,
+#graphContainer.select-mode .node .node-shape {
+  cursor: crosshair;
+}
+.selection-rect {
+  position: absolute;
+  pointer-events: none;
+  border: 1.5px dashed #1ABC9C;
+  background: rgba(26, 188, 156, 0.15);
+  z-index: 10;
+}
+
+/* ---- Statistical Enrichments / Variables panels ---- */
+.button-switch:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.stats-panel input[type="number"],
+.stats-panel select {
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 4px;
+  padding: 4px 6px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  background: #fff;
+  color: #222;
+  font-size: 12px;
+}
+.dark-mode .stats-panel input[type="number"],
+.dark-mode .stats-panel select {
+  background: #333;
+  color: #eee;
+  border-color: #555;
+}
+.enrich-var-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 3px 0;
+}
+.enrich-var-row.disabled .enrich-var-check {
+  opacity: 0.45;
+}
+.stats-panel .enrich-var-check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.stats-panel .enrich-var-row select {
+  width: auto;
+  margin-top: 0;
+  flex-shrink: 0;
+}
+.enrich-var-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.enrich-var-row.dtype-num .enrich-var-dot { background: #2166ac; }
+.enrich-var-row.dtype-cat .enrich-var-dot { background: #e08a1e; }
+
+/* ---- Bottom results panel (enrichment) ---- */
+.assoc-panel {
+  position: fixed;
+  left: 10px;
+  right: 10px;
+  bottom: 0;
+  height: 260px;
+  max-height: 85vh;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  padding: 0 12px 8px 12px;
+  border-radius: 8px 8px 0 0;
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.2);
+  font-family: "Helvetica", Arial, sans-serif;
+  font-size: 13px;
+  color: #222;
+  transform: translateY(110%);
+  transition: transform 0.2s ease;
+}
+.dark-mode .assoc-panel { color: #eee; }
+.assoc-panel.open { transform: translateY(0); }
+#assocPanelResizeHandle {
+  align-self: center;
+  width: 48px;
+  height: 6px;
+  margin: 6px 0 4px 0;
+  border-radius: 3px;
+  background: rgba(127, 127, 127, 0.5);
+  cursor: ns-resize;
+  flex-shrink: 0;
+}
+#assocPanelResizeHandle.dragging { background: #1ABC9C; }
+.assoc-panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-shrink: 0;
+}
+.assoc-panel-title { font-weight: bold; }
+.assoc-panel-sub { font-size: 12px; opacity: 0.7; margin-top: 2px; }
+.assoc-panel-close {
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-size: 16px;
+  cursor: pointer;
+}
+.assoc-panel-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding-top: 8px;
+}
+.assoc-table {
+  display: grid;
+  grid-template-columns: auto auto auto auto 1fr;
+  gap: 4px 16px;
+  font-size: 12px;
+}
+.assoc-th { font-weight: bold; border-bottom: 1px solid rgba(127, 127, 127, 0.4); padding-bottom: 3px; }
+.assoc-td { word-break: break-word; }
+.assoc-th.num, .assoc-td.num { text-align: right; font-family: monospace; }
+.assoc-note { font-size: 11px; opacity: 0.6; margin-top: 8px; }

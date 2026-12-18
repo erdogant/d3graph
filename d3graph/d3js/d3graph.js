@@ -1880,6 +1880,76 @@ function d3graphscript(config = {
     renderStatStyling();
   }
 
+  // ---- NODE COLUMNS (input for statistical enrichment, see associations.js) ----
+  // Returns { columnName: [value for graph.nodes[0], value for graph.nodes[1], ...] }
+  // in the same shape the scatter uses for its per-point properties, so
+  // D3BlocksAssociations.enrichment() can consume it directly.
+  //   - group  : Louvain cluster (categorical). Prefixed with "g" so a cluster
+  //              literally named "0" is not mistaken for the "background"
+  //              class by computeSignificance()'s two-category rule.
+  //   - marker : node shape (categorical).
+  //   - network statistics : recomputed on the CURRENTLY visible edges (the
+  //              edge-threshold slider), raw magnitudes (not min-max stretched).
+  // Constant columns (fewer than 2 distinct values) are skipped: nothing to test.
+  var NODE_COLUMN_STAT_KEYS = ['node_pagerank', 'node_hits_hub', 'node_hits_authority',
+    'node_degree_centrality', 'node_closeness_centrality', 'node_betweenness_centrality'];
+
+  // Column definitions. Cheap columns read node attributes; statistic columns
+  // are only computed when actually requested, so listing the variables in the
+  // Variables panel at load time costs nothing.
+  function nodeColumnSpecs() {
+    var nodes = graph.nodes;
+    var specs = [
+      { name: 'group', dtype: 'cat', cheap: true, values: function() {
+          return nodes.map(function(d) {
+            var g = d.group;
+            return (g === undefined || g === null || String(g) === '' || String(g) === '-1') ? undefined : 'g' + g;
+          });
+      } },
+      { name: 'marker', dtype: 'cat', cheap: true, values: function() {
+          return nodes.map(function(d) { return d.node_marker; });
+      } }
+    ];
+    NODE_COLUMN_STAT_KEYS.forEach(function(key) {
+      specs.push({ name: STAT_LABELS[key], dtype: 'num', key: key });
+    });
+    return specs;
+  }
+
+  function hasVariation(values) {
+    var first, seenFirst = false;
+    for (var i = 0; i < values.length; i++) {
+      var v = values[i];
+      if (v === undefined || v === null || v === '' || (typeof v === 'number' && isNaN(v))) continue;
+      if (!seenFirst) { first = v; seenFirst = true; }
+      else if (v !== first) return true;
+    }
+    return false;
+  }
+
+  // names (optional): only build these columns, e.g. the variables that are
+  // checked in the Variables panel, so unchecked statistics are never computed.
+  function buildNodeColumns(names) {
+    var nodes = graph.nodes;
+    var columns = {};
+    var adj = null;
+    nodeColumnSpecs().forEach(function(spec) {
+      if (names && names.indexOf(spec.name) < 0) return;
+      var values;
+      if (spec.cheap) {
+        values = spec.values();
+      } else {
+        if (!adj) adj = buildAdjacency();
+        var stat = computeDynamicStatValues(spec.key, adj);
+        if (!stat) return;
+        values = nodes.map(function(d) { return stat[d.index]; });
+      }
+      if (!hasVariation(values)) return;
+      columns[spec.name] = values;
+    });
+    return columns;
+  }
+
   var statRadios = document.querySelectorAll('input[name="statMetric"]');
   if (statRadios.length) {
     statRadios.forEach(function(radio) {
@@ -2147,8 +2217,303 @@ function d3graphscript(config = {
     });
   }
 
+  // =========================================================================
+  // NODE SELECTION (input for statistical enrichment)
+  // Select mode: drag = marquee (replaces selection), Shift+drag = add,
+  // click a node = toggle it, click empty space / Esc / chip = clear.
+  // While active, node-drag, pan and the click-highlight are suppressed by
+  // capture-phase listeners on the container (they run before d3's own
+  // handlers on the svg/nodes). Wheel zoom still works. Mouse only (no touch).
+  // The selection is keyed by node .index, which never changes, so it survives
+  // edge-threshold changes.
+  // =========================================================================
+  var selectMode = false;
+  var selectedIndices = new Set();
+  var isSelecting = false, didSelectDrag = false, selectStart = null;
+  var selectModeBtn = document.getElementById('selectModeBtn');
+  var selectionCountEl = document.getElementById('selectionCount');
+  var containerEl = container.node();
+  var selectRect = container.append('div').attr('class', 'selection-rect').style('display', 'none');
+
+  function containerPoint(e) {
+    var r = containerEl.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+  function nodeScreenPos(d) {
+    return { x: d.x * currentTransform.scale + currentTransform.translate[0],
+             y: d.y * currentTransform.scale + currentTransform.translate[1] };
+  }
+  function nodeAtPoint(p) {
+    var best = null, bestDist = Infinity;
+    graph.nodes.forEach(function(d) {
+      var sp = nodeScreenPos(d);
+      var dist = Math.sqrt((sp.x - p.x) * (sp.x - p.x) + (sp.y - p.y) * (sp.y - p.y));
+      var r = Math.max(6, (parseFloat(d.node_size) || 8) * nodeSizeMult * currentTransform.scale);
+      if (dist <= r && dist < bestDist) { best = d; bestDist = dist; }
+    });
+    return best;
+  }
+
+  function updateSelectionUI() {
+    node.classed('node-selected', function(d) { return selectedIndices.has(d.index); });
+    if (selectionCountEl) {
+      var n = selectedIndices.size;
+      selectionCountEl.style.display = n > 0 ? '' : 'none';
+      selectionCountEl.textContent = n + ' selected \u2715';
+      selectionCountEl.title = 'Click to clear selection';
+    }
+    var assocBtn = document.getElementById('assocButton');
+    if (assocBtn) {
+      assocBtn.disabled = (selectedIndices.size === 0);
+      assocBtn.title = assocBtn.disabled ? 'Select nodes first' : 'Test the selected nodes for enriched properties';
+    }
+  }
+  function setSelection(next) {
+    selectedIndices = next;
+    updateSelectionUI();
+  }
+  function setSelectMode(on) {
+    selectMode = on;
+    container.classed('select-mode', on);
+    if (selectModeBtn) {
+      selectModeBtn.classList.toggle('active', on);
+      selectModeBtn.textContent = on ? 'Select: On' : 'Select';
+    }
+    if (!on) { isSelecting = false; selectRect.style('display', 'none'); }
+  }
+
+  containerEl.addEventListener('mousedown', function(e) {
+    if (!selectMode || e.button !== 0) return;
+    e.stopPropagation();
+    e.preventDefault();
+    var p = containerPoint(e);
+    isSelecting = true;
+    didSelectDrag = false;
+    selectStart = { x: p.x, y: p.y, add: !!e.shiftKey };
+  }, true);
+
+  window.addEventListener('mousemove', function(e) {
+    if (!isSelecting) return;
+    var p = containerPoint(e);
+    if (Math.abs(p.x - selectStart.x) > 2 || Math.abs(p.y - selectStart.y) > 2) didSelectDrag = true;
+    if (!didSelectDrag) return;
+    selectRect.style('display', 'block')
+      .style('left', Math.min(selectStart.x, p.x) + 'px')
+      .style('top', Math.min(selectStart.y, p.y) + 'px')
+      .style('width', Math.abs(p.x - selectStart.x) + 'px')
+      .style('height', Math.abs(p.y - selectStart.y) + 'px');
+  });
+
+  window.addEventListener('mouseup', function(e) {
+    if (!isSelecting) return;
+    isSelecting = false;
+    selectRect.style('display', 'none');
+    if (!didSelectDrag) return; // plain click: handled by the click listener below
+    var p = containerPoint(e);
+    var x0 = Math.min(selectStart.x, p.x), x1 = Math.max(selectStart.x, p.x);
+    var y0 = Math.min(selectStart.y, p.y), y1 = Math.max(selectStart.y, p.y);
+    var next = selectStart.add ? new Set(selectedIndices) : new Set();
+    graph.nodes.forEach(function(d) {
+      var sp = nodeScreenPos(d);
+      if (sp.x >= x0 && sp.x <= x1 && sp.y >= y0 && sp.y <= y1) next.add(d.index);
+    });
+    setSelection(next);
+  });
+
+  containerEl.addEventListener('click', function(e) {
+    if (!selectMode) return;
+    e.stopPropagation(); // keep nodeClickHandler / background-clear from firing
+    if (didSelectDrag) { didSelectDrag = false; return; } // click that ends a marquee drag
+    var d = nodeAtPoint(containerPoint(e));
+    if (d) {
+      var next = new Set(selectedIndices);
+      if (next.has(d.index)) next.delete(d.index); else next.add(d.index);
+      setSelection(next);
+    } else {
+      setSelection(new Set());
+    }
+  }, true);
+
+  if (selectModeBtn) selectModeBtn.addEventListener('click', function() { setSelectMode(!selectMode); });
+  if (selectionCountEl) selectionCountEl.addEventListener('click', function() { setSelection(new Set()); });
+  window.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && selectedIndices.size &&
+        !(e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA'))) {
+      setSelection(new Set());
+    }
+  });
+
+  // =========================================================================
+  // VARIABLES PANEL (which node properties are tested for enrichment)
+  // enrichVarState[name] = { enabled: bool, dtypeOverride: 'num' | 'cat' }.
+  // Defaults come from the intended dtype of each column (nodeColumnSpecs),
+  // not from auto-detection, which misreads small graphs.
+  // =========================================================================
+  var enrichVarState = {};
+
+  function populateEnrichVarList() {
+    var container = document.getElementById('enrichVarList');
+    if (!container) return;
+    var specs = nodeColumnSpecs().filter(function(spec) {
+      return spec.cheap ? hasVariation(spec.values()) : true;
+    });
+    if (!specs.length) {
+      container.innerHTML = '<div class="node-info-placeholder">No variables available.</div>';
+      return;
+    }
+    specs.forEach(function(spec) {
+      if (!enrichVarState[spec.name]) enrichVarState[spec.name] = { enabled: true, dtypeOverride: spec.dtype };
+    });
+    container.innerHTML = specs.map(function(spec) {
+      var st = enrichVarState[spec.name];
+      var name = escapeHtml(spec.name);
+      return '<div class="enrich-var-row dtype-' + st.dtypeOverride + (st.enabled ? '' : ' disabled') + '" data-key="' + name + '">' +
+        '<label class="enrich-var-check"><input type="checkbox" class="enrich-var-checkbox" data-key="' + name + '"' + (st.enabled ? ' checked' : '') + '>' +
+        '<span class="enrich-var-dot" aria-hidden="true"></span>' + name + '</label>' +
+        '<select class="enrich-var-dtype" data-key="' + name + '">' +
+          '<option value="num"' + (st.dtypeOverride === 'num' ? ' selected' : '') + '>Numeric</option>' +
+          '<option value="cat"' + (st.dtypeOverride === 'cat' ? ' selected' : '') + '>Category</option>' +
+        '</select></div>';
+    }).join('');
+
+    // Names are escaped in the markup; read the real key back from the spec list.
+    var keyByEscaped = {};
+    specs.forEach(function(spec) { keyByEscaped[escapeHtml(spec.name)] = spec.name; });
+    container.querySelectorAll('.enrich-var-checkbox').forEach(function(cb) {
+      cb.addEventListener('change', function() {
+        var key = keyByEscaped[cb.getAttribute('data-key')];
+        enrichVarState[key].enabled = cb.checked;
+        cb.closest('.enrich-var-row').classList.toggle('disabled', !cb.checked);
+      });
+    });
+    container.querySelectorAll('.enrich-var-dtype').forEach(function(sel) {
+      sel.addEventListener('change', function() {
+        var key = keyByEscaped[sel.getAttribute('data-key')];
+        enrichVarState[key].dtypeOverride = sel.value;
+        var row = sel.closest('.enrich-var-row');
+        row.classList.remove('dtype-num', 'dtype-cat');
+        row.classList.add('dtype-' + sel.value);
+      });
+    });
+    if (typeof positionSidePanels === 'function') positionSidePanels();
+  }
+  populateEnrichVarList();
+
+  // =========================================================================
+  // ENRICHMENT: test which node properties are over-represented / shifted in
+  // the selected nodes (engine: associations.js -> D3BlocksAssociations).
+  // =========================================================================
+  function runSelectionEnrichment() {
+    var names = Object.keys(enrichVarState).filter(function(k) { return enrichVarState[k].enabled; });
+    // Only the checked variables are built, so unchecked statistics are never computed.
+    var columns = buildNodeColumns(names);
+    var dtypeOverrides = {};
+    Object.keys(columns).forEach(function(k) { dtypeOverrides[k] = enrichVarState[k].dtypeOverride; });
+    var yBits = graph.nodes.map(function(d) { return selectedIndices.has(d.index) ? 1 : 0; });
+
+    var alphaInput = document.getElementById('enrichAlphaInput');
+    var alpha = alphaInput ? parseFloat(alphaInput.value) : 0.05;
+    if (!isFinite(alpha) || alpha <= 0 || alpha > 1) alpha = 0.05;
+    var multSelect = document.getElementById('enrichMultTestSelect');
+    var multtest = multSelect ? multSelect.value : 'holm';
+
+    return {
+      results: D3BlocksAssociations.enrichment(columns, yBits, alpha, dtypeOverrides, multtest),
+      nCols: Object.keys(columns).length,
+      nSelected: selectedIndices.size,
+      nTotal: graph.nodes.length,
+      alpha: alpha,
+      multtest: multtest
+    };
+  }
+
+  function formatPValue(p) {
+    if (p === 0) return '<1e-300';
+    if (p < 0.0001) return p.toExponential(2);
+    return p.toFixed(4);
+  }
+
+  var assocPanelEl = document.getElementById('assocPanel');
+  function showAssociationsPanel() {
+    if (!assocPanelEl || !window.D3BlocksAssociations) return;
+    var AS = window.D3BlocksAssociations;
+    var res = runSelectionEnrichment();
+    document.getElementById('assocPanelTitle').textContent = 'Associations for selection';
+    document.getElementById('assocPanelSub').textContent =
+      res.nSelected + ' of ' + res.nTotal + ' nodes selected \u2014 ' + res.results.length +
+      ' significant of ' + res.nCols + ' properties tested (\u03b1=' + res.alpha + ', ' +
+      (res.multtest === 'bonferroni' ? 'Bonferroni' : 'Holm') + '-corrected)';
+
+    var body = document.getElementById('assocPanelBody');
+    if (res.nCols === 0) {
+      body.innerHTML = '<div class="node-info-placeholder">No variables to test. Check at least one in the Variables panel.</div>';
+    } else if (res.results.length === 0) {
+      body.innerHTML = '<div class="node-info-placeholder">No statistically significant associations found for this selection.</div>';
+    } else {
+      var html = '<div class="assoc-table">';
+      html += '<div class="assoc-th num">P</div><div class="assoc-th num">P (adj)</div><div class="assoc-th">Property</div><div class="assoc-th">Value</div><div class="assoc-th">Effect</div>';
+      res.results.forEach(function(r) {
+        var effect;
+        if (r.dtype === 'num') {
+          var sel = r.sel || {}, rest = r.rest || {};
+          effect = (r.zscore > 0 ? 'significantly higher' : 'significantly lower') +
+            ' \u2014 sel mean ' + AS.formatStatNum(sel.mean) + ', std ' + AS.formatStatNum(sel.std) +
+            ', med ' + AS.formatStatNum(sel.median) +
+            ' \u00b7 rest mean ' + AS.formatStatNum(rest.mean) + ', med ' + AS.formatStatNum(rest.median);
+        } else {
+          effect = r.overlap_X + ' of ' + r.samplesize_N + ' selected have it (' + r.nr_succes_pop_n + ' total in network)';
+        }
+        html += '<div class="assoc-td num">' + formatPValue(r.P) + '</div>' +
+                '<div class="assoc-td num">' + formatPValue(r.Padj) + '</div>' +
+                '<div class="assoc-td">' + escapeHtml(r.category_name) + '</div>' +
+                '<div class="assoc-td">' + escapeHtml(r.dtype === 'num' ? 'numeric' : r.value) + '</div>' +
+                '<div class="assoc-td">' + escapeHtml(effect) + '</div>';
+      });
+      html += '</div>';
+      body.innerHTML = html;
+    }
+    body.insertAdjacentHTML('beforeend',
+      '<div class="assoc-note">Network statistics are computed on the edges currently shown (edge threshold).</div>');
+    assocPanelEl.classList.add('open');
+    if (typeof positionSidePanels === 'function') positionSidePanels();
+  }
+
+  var assocBtnEl = document.getElementById('assocButton');
+  if (assocBtnEl) assocBtnEl.addEventListener('click', function() {
+    if (selectedIndices.size === 0) return;
+    showAssociationsPanel();
+  });
+  var assocCloseEl = document.getElementById('assocPanelClose');
+  if (assocCloseEl) assocCloseEl.addEventListener('click', function() { assocPanelEl.classList.remove('open'); });
+
+  // Drag the top handle to resize the panel (bottom-anchored: dragging up = taller).
+  (function setupAssocPanelResize() {
+    var handle = document.getElementById('assocPanelResizeHandle');
+    if (!handle || !assocPanelEl) return;
+    var startY = 0, startH = 0;
+    function onMove(e) {
+      var maxH = Math.floor(window.innerHeight * 0.85);
+      assocPanelEl.style.height = Math.max(120, Math.min(maxH, startH + (startY - e.clientY))) + 'px';
+    }
+    function onUp() {
+      handle.classList.remove('dragging');
+      document.removeEventListener('mousemove', onMove);
+      document.removeEventListener('mouseup', onUp);
+    }
+    handle.addEventListener('mousedown', function(e) {
+      e.preventDefault();
+      startY = e.clientY;
+      startH = assocPanelEl.getBoundingClientRect().height;
+      handle.classList.add('dragging');
+      document.addEventListener('mousemove', onMove);
+      document.addEventListener('mouseup', onUp);
+    });
+  })();
+
   //Restart the visualisation after any node and link changes
   function restart() {
+    // Network statistics in the results were computed on the previous edge set.
+    if (assocPanelEl) assocPanelEl.classList.remove('open');
 
     renderLinks();
 
