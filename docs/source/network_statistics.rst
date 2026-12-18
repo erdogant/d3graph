@@ -180,4 +180,104 @@ To create a null distribution for a network, we can repeatedly generate randomiz
     d3.show()
 
 
+.. _statistical_enrichment:
+
+Statistical Enrichment of Selected Nodes
+##########################################
+
+Statistical testing, as described above, assesses whether the *scores of individual nodes* are unlikely to occur by chance. A complementary question is: **what do the nodes that I selected have in common?** After spotting an interesting group of nodes in the interactive network, you may want to know whether they belong to the same cluster, or whether their PageRank or betweenness is significantly higher than for the rest of the network. The statistical enrichment answers this directly in the HTML output, without writing additional code: select the nodes of interest, and every available node property is tested for over-representation (categorical properties) or a significant shift (numeric properties) in the selection compared to all other nodes.
+
+
+Select nodes
+************************************
+
+Selecting nodes is done in *select mode*, which is activated with the **Select** button in the top panel (the button reads *Select: On* when active).
+
+* **Drag** a rectangle to select all nodes inside it. A new rectangle replaces the previous selection.
+* **Shift + drag** adds the nodes inside the rectangle to the current selection.
+* **Click a node** to add it to, or remove it from, the selection.
+* **Click on the background**, press **Esc**, or click the **N selected ✕** label in the top panel to clear the selection.
+
+Selected nodes are shown with a teal border. While select mode is active, dragging nodes, panning, and the click highlight are disabled, but zooming with the mouse wheel still works. After switching select mode off, the selection is kept and the normal click behavior is restored. The selection is also kept when the edge threshold slider is changed. Select mode is operated with the mouse; touch is not supported.
+
+
+Compute associations
+************************************
+
+Open the **Statistical Enrichments** panel in the left side panel and click **Compute Associations**. The button is enabled as soon as at least one node is selected. The results are shown in a panel at the bottom of the page, which can be resized by dragging its top handle and closed with the cross. Two settings can be changed in the panel:
+
+* **Alpha cutoff**: Only associations with an adjusted p-value at or below this value are reported (default: 0.05).
+* **Multiple testing**: The correction for multiple testing, either *Holm* (default) or *Bonferroni*.
+
+
+Tested variables
+************************************
+
+The **Variables** panel lists the node properties that are tested. A variable can be excluded with its checkbox, and its type can be switched between *Numeric* and *Category*. The following variables are available:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 25 12 63
+
+   * - Variable
+     - Type
+     - Description
+   * - group
+     - Category
+     - The Louvain cluster of the node, shown as g0, g1, and so on. It is available when the nodes are colored using ``color='cluster'``, which is the default in :func:`d3graph.d3graph.d3graph.graph`.
+   * - marker
+     - Category
+     - The node shape that is set with ``marker`` in :func:`d3graph.d3graph.d3graph.set_node_properties`. It is only available when the nodes use more than one shape.
+   * - PageRank, HITS (Hub), HITS (Authority), Degree Centrality, Closeness Centrality, Betweenness Centrality
+     - Numeric
+     - The network statistics described above. They are computed in the browser with the same definitions as in the **Network Statistic** panel, using the edges that are currently shown (see the edge threshold slider).
+
+A variable that has only a single value in the network is skipped because there is nothing to test.
+
+
+Statistical tests
+************************************
+
+* **Categorical variables** (such as *group*): for each category, a one-sided hypergeometric test determines the probability that at least as many selected nodes belong to that category as observed, if the nodes were selected at random. Categories with fewer than two nodes in the network are not tested.
+* **Numeric variables** (such as *PageRank*): a two-sided Wilcoxon rank-sum test (Mann-Whitney U, normal approximation) compares the values of the selected nodes with the values of all other nodes.
+
+Because many variables and categories are tested at once, the p-values are corrected for multiple testing using the Holm step-down procedure (default) or the Bonferroni correction. Only associations for which the adjusted p-value is at or below the alpha cutoff are reported.
+
+
+Read the results
+************************************
+
+The results table contains one row per significant association, with the columns *P*, *P (adj)*, *Property*, *Value*, and *Effect*.
+
+* For categorical variables, the effect shows how many of the selected nodes have that value, and how many nodes in the network have it in total. For example, *6 of 6 selected have it (6 total in network)* means that all selected nodes have that value, and no other node in the network has it.
+* For numeric variables, the effect shows whether the values are significantly higher or lower in the selection, together with the mean, standard deviation, and median of the selected nodes, and the mean and median of all other nodes.
+
+.. note::
+    The network statistics are computed on the edges that are shown at the moment of clicking *Compute Associations*. Changing the edge threshold slider closes the results panel but keeps the selection; click *Compute Associations* again to update the results.
+    If all nodes are selected, there is nothing to contrast against and no associations are reported.
+
+
+Example
+************************************
+
+.. code:: python
+
+    from d3graph import d3graph
+
+    # Initialize
+    d3 = d3graph()
+
+    # Load karate example
+    adjmat, df = d3.import_example('karate')
+
+    # Create the graph. By default the nodes are colored by Louvain cluster,
+    # and the cluster membership becomes the variable "group".
+    d3.graph(adjmat)
+
+    # Show the graph. Select nodes in the browser and click "Compute Associations".
+    d3.show()
+
+The selection and the statistical enrichment are part of the side panels, and can be switched off with ``d3.show(show_side_panel=False)``.
+
+
 .. include:: add_bottom.add

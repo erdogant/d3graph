@@ -13,6 +13,7 @@ There are various possabilities to customize the network using the node properti
     * 7. Node fontcolor
     * 8. Node fontsize
     * 9. Node edge size
+    * 10. Node marker
 
 
 Node label
@@ -108,6 +109,9 @@ We can also change the node color on the clustering.
 
    <iframe src="https://erdogant.github.io/docs/d3graph/d3graph/karate_cluster.html" height="700px" width="850px", frameBorder="0"></iframe>
 
+.. note::
+    The cluster of each node is also available as the variable *group* in the browser, where it can be used to test whether a selection of nodes is enriched in a particular cluster. See :ref:`statistical_enrichment`.
+
 
 Node fontcolor
 **************************************************
@@ -147,6 +151,24 @@ Change the **node fontsize** and ajust it according to the node color.
 .. raw:: html
 
    <iframe src="https://erdogant.github.io/docs/d3graph/d3graph/bigbang_nodefontsize.html" height="700px" width="850px", frameBorder="0"></iframe>
+
+
+Node marker
+**************************************************
+
+The **node marker** sets the shape of the nodes. It can be one shape for all nodes (for example ``marker='square'``) or a list with one shape per node. The supported shapes are: ``circle``, ``ellipse``, ``square``, ``rectangle``, ``rect-wide``, ``triangle``, ``triangle-down``, ``diamond``, ``star``, ``hexagon``, and ``pentagon``. When the nodes use more than one shape, the marker is also available as the variable *marker* for the :ref:`statistical_enrichment` of selected nodes.
+
+.. code:: python
+
+    import numpy as np
+    from d3graph import d3graph
+    d3 = d3graph()
+    adjmat, df = d3.import_example('karate')
+    d3.graph(adjmat)
+    # One shape per node: squares for one club and circles for the other
+    marker = np.where(df['label'].values == 'Mr. Hi', 'square', 'circle')
+    d3.set_node_properties(label=df['label'].values, color='cluster', marker=marker)
+    d3.show()
 
 
 Node edge color on clustering
