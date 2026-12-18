@@ -55,7 +55,15 @@ Download = "https://github.com/erdogant/d3graph/archive/{version}.tar.gz"
 
 [tool.setuptools]
 packages = ["d3graph"]
-include-package-data = true
+include-package-data = false
+
+[tool.setuptools.package-data]
+d3graph = [
+    "d3js/*.js",
+    "d3js/*.css",
+    "d3js/*.j2",
+    "d3js/logo.txt"
+]
 
 [tool.setuptools.dynamic]
 version = { attr = "d3graph.__version__" }
