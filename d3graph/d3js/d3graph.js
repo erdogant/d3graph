@@ -159,6 +159,11 @@ function d3graphscript(config = {
     var EDGE_GLOW_WIDTH_MULT = 2;
     var EDGE_GLOW_COLOR = '#ffcc00';
     var EDGE_GLOW_CANVAS_BLUR = 8; // px, canvas ctx.shadowBlur for the same effect in canvas-edge mode
+    // 0–3, driven by the Physics panel "Click Glow" slider. 0 turns the
+    // glow off entirely; 1 is the default strength above; higher values
+    // amplify width boost and blur. Independent of the neighbor dim, which
+    // still applies whenever a node is highlighted.
+    var glowStrength = 1.0;
     // Set true by any pan/zoom gesture (see zoom's "zoom" handler below) and
     // read+reset by the background click listener, so dragging the canvas
     // to pan doesn't clear the highlight — only a real click on empty
@@ -489,8 +494,11 @@ function d3graphscript(config = {
             ? (highlightedComponentSet[d.source.index] && highlightedComponentSet[d.target.index])
             : (d.source.index === highlightedNodeIndex || d.target.index === highlightedNodeIndex);
           if (isConnected) {
-            alpha = 1; lw = baseWidth * EDGE_GLOW_WIDTH_MULT;
-            shadowBlur = EDGE_GLOW_CANVAS_BLUR; shadowColor = EDGE_GLOW_COLOR;
+            // Interpolate width boost and blur by glowStrength (0 = no glow).
+            var glowW = 1 + (EDGE_GLOW_WIDTH_MULT - 1) * glowStrength;
+            alpha = 1; lw = baseWidth * glowW;
+            shadowBlur = EDGE_GLOW_CANVAS_BLUR * glowStrength;
+            shadowColor = glowStrength > 0 ? EDGE_GLOW_COLOR : '';
           } else {
             alpha = NEIGHBOR_DIM_OPACITY; lw = baseWidth;
             shadowBlur = 0; shadowColor = '';
@@ -1078,10 +1086,17 @@ function d3graphscript(config = {
         : (o.source.index === centerIndex || o.target.index === centerIndex);
       var el = d3.select(this);
       if (isConnected) {
-        var w = parseFloat(o.edge_width) || 1;
+        var w = (parseFloat(o.edge_width) || 1) * edgeWidthMult;
+        var glowW = 1 + (EDGE_GLOW_WIDTH_MULT - 1) * glowStrength;
         el.style("opacity", 1)
-          .style("stroke-width", w * EDGE_GLOW_WIDTH_MULT)
-          .style("filter", 'drop-shadow(0 0 3px ' + EDGE_GLOW_COLOR + ') drop-shadow(0 0 6px ' + EDGE_GLOW_COLOR + ')');
+          .style("stroke-width", w * glowW);
+        if (glowStrength > 0) {
+          var b1 = (3 * glowStrength).toFixed(2);
+          var b2 = (6 * glowStrength).toFixed(2);
+          el.style("filter", 'drop-shadow(0 0 ' + b1 + 'px ' + EDGE_GLOW_COLOR + ') drop-shadow(0 0 ' + b2 + 'px ' + EDGE_GLOW_COLOR + ')');
+        } else {
+          el.style("filter", null);
+        }
       } else {
         el.style("opacity", NEIGHBOR_DIM_OPACITY).style("filter", null);
       }
@@ -2098,6 +2113,18 @@ function d3graphscript(config = {
   }
   wirePhysicsSlider('nodeSizeMultSlider', 'nodeSizeMultValue', setNodeSizeMult);
 
+  // ---- Click-glow strength slider (0 = off) ----
+  function setGlowStrength(value) {
+    glowStrength = value;
+    // Re-apply highlight styling so an active click-glow updates live.
+    if (highlightedNodeIndex !== null) {
+      applyNeighborHighlightStyling();
+    } else if (useCanvasEdges) {
+      drawCanvasEdges();
+    }
+  }
+  wirePhysicsSlider('glowStrengthSlider', 'glowStrengthValue', setGlowStrength);
+
   var physicsResetBtn = document.getElementById('physicsResetButton');
   if (physicsResetBtn) {
     physicsResetBtn.addEventListener('click', function() {
@@ -2106,28 +2133,33 @@ function d3graphscript(config = {
       setLinkTension(DEFAULT_LINK_TENSION);
       setEdgeWidthMult(1.0);
       setNodeSizeMult(1.0);
+      setGlowStrength(1.0);
 
       var chargeSlider    = document.getElementById('chargeSlider');
       var collisionSlider = document.getElementById('collisionSlider');
       var tensionSlider   = document.getElementById('linkTensionSlider');
       var ewSlider        = document.getElementById('edgeWidthMultSlider');
       var nsSlider        = document.getElementById('nodeSizeMultSlider');
+      var glowSlider      = document.getElementById('glowStrengthSlider');
       if (chargeSlider)    chargeSlider.value    = DEFAULT_CHARGE;
       if (collisionSlider) collisionSlider.value = DEFAULT_COLLISION;
       if (tensionSlider)   tensionSlider.value   = DEFAULT_LINK_TENSION;
       if (ewSlider)        ewSlider.value        = 1.0;
       if (nsSlider)        nsSlider.value        = 1.0;
+      if (glowSlider)      glowSlider.value      = 1.0;
 
       var chargeVal    = document.getElementById('chargeValue');
       var collisionVal = document.getElementById('collisionValue');
       var tensionVal   = document.getElementById('linkTensionValue');
       var ewVal        = document.getElementById('edgeWidthMultValue');
       var nsVal        = document.getElementById('nodeSizeMultValue');
+      var glowVal      = document.getElementById('glowStrengthValue');
       if (chargeVal)    chargeVal.textContent    = DEFAULT_CHARGE;
       if (collisionVal) collisionVal.textContent = DEFAULT_COLLISION;
       if (tensionVal)   tensionVal.textContent   = DEFAULT_LINK_TENSION;
       if (ewVal)        ewVal.textContent        = '1';
       if (nsVal)        nsVal.textContent        = '1';
+      if (glowVal)      glowVal.textContent      = '1';
     });
   }
 
